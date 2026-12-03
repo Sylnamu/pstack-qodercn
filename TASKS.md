@@ -40,18 +40,23 @@
 - [x] 3.1 写 `scripts/check.mjs`，汇总六项：upstream hash、覆盖率、名称、链接、改写基线、`dist` 不一致。失败信息写清文件名和下一步动作。
 - [x] 3.2 写 `.github/workflows/check.yml`。PR 和 push 触发，paths 覆盖 `upstream/**`、`harness/**`、`scripts/**`、`dist/**`。Node 22。运行 `build --check` 和 `check`。
   验收：加入一个没有映射的 Cursor 词，CI 失败。
-  进展（2026-12-03）：工作流已写好，paths 另含 `templates/`、`upstream.pin.json`、`package.json`；覆盖率闸门已在本地用同一命令模拟失败。GitHub 上首个真实运行待首次推送后确认（与 3.4 一起）。
+  进展（2026-12-03）：工作流已写好，paths 另含 `templates/`、`upstream.pin.json`、`package.json`。首次真实运行成功（run 47049679325）；临时分支加入未映射词 `Cursor Project` 后 CI 如期失败（run 47049793455，报 `Qoder adapter has no row containing Cursor Project, used by how`），临时分支已删除。
 - [ ] 3.3 在 0.15.50 上做第一次真实构建。重新处理 poteto-help 和打包模板。覆盖率检查会报出缺行，把缺的行补进 `harness/qoder.md`。
   验收：构建通过，`dist/` 能在本地 Qoder 安装，`poteto-help`、`automate-me`、`how` 三个 skill 能触发。
   进展（2026-12-02）：构建与 `npm run check` 通过，连续两次构建树哈希一致；poteto-help 与 06 指南已按 0.15.50 重并，覆盖率缺口已补（`pstack-models.mdc` 字面量、Cursor 应用数据行）。本地已安装 `0.15.50-qoder.1`（Qoder CN 用户级本地插件），`plugins validate` 通过（59 skills + 2 agents）；`/poteto-help`、`/automate-me`、`/how` 经 Qoder CLI 斜杠触发成功。automate-me 与 how 带标准注入行（第 9 行，指向插件内 `docs/harness/qoder.md`，文件与 dist 一致），poteto-help 的适配器引用在重写文案第 46 行、无单独注入行。`typescript-best-practices` 去掉 `paths:` 后触发正常；CLI 1.1.101 的校验器对保留 `paths:` 也放行，剥离仍是保险做法。注意：CLI 打印模式需先 unset 从代理 shell 继承的 `QODER_AGENT_SDK_ENTRYPOINT`，否则报 `sdk_worker_removed`。
-- [ ] 3.4 确认 `.gitattributes` 生效，GitHub 上 `dist/` 的 diff 默认折叠。
+- [x] 3.4 确认 `.gitattributes` 生效，GitHub 上 `dist/` 的 diff 默认折叠。
+  进展（2026-12-03）：`git check-attr` 确认 `dist/**` 为 linguist-generated、`upstream/**` 为 linguist-vendored；GitHub 提交页已渲染的 dist 文件条目 `isGenerated` 均为 true，diff 默认折叠。
 
 ## 阶段 4 GitHub 自动化
 
-- [ ] 4.1 完成 `sync-upstream.mjs --latest`。比较固定版本与上游 main。有新提交就更新 `upstream/` 和 `upstream.pin.json`，重新生成，运行检查。无变化时退出 0。
+- [x] 4.1 完成 `sync-upstream.mjs --latest`。比较固定版本与上游 main。有新提交就更新 `upstream/` 和 `upstream.pin.json`，重新生成，运行检查。无变化时退出 0。
+  进展（2026-12-03）：已实现并实测：`43fc4fd` → `ee0b0d8`（16 个提交，均为第三方插件，pstack 本体与版本 0.15.50 未变），pin 与 README 更新，构建与检查通过；再次运行识别无新提交并退出 0。上游版本变化时自动把 `package.json` 重置为 `<version>-qoder.1`。
 - [ ] 4.2 写 `.github/workflows/sync.yml`。每周一和手动触发。运行 sync 后创建 `upstream-sync` 分支的 PR，正文附上游 commit 范围和检查结果。使用 `GITHUB_TOKEN` 前，在仓库设置里打开 `Allow GitHub Actions to create and approve pull requests`，或者改用细粒度 PAT。
-- [ ] 4.3 写 `.github/workflows/release.yml`。推送 `v*` tag 时，从 `dist/` 打包 zip，创建 GitHub Release。版本号 `<upstream>-qoder.<n>`，notes 列出上游版本差和端口改动。
-- [ ] 4.4 写 `CONTRIBUTING.md` 和 issue 模板。说明三种修法：补映射行、重并整文件改写、重跑生成器。issue 分 `mapping wrong` 和 `upstream sync` 两类。
+  进展（2026-12-03）：工作流已写好（周一 03:00 UTC + 手动触发；sync 失败但产出改动时仍创建/更新 PR 并让 job 失败，便于在 PR 里修 baseline/映射）。仓库设置 `can_approve_pull_request_reviews` 当前为 false，需开启后推送并手动触发验证。
+- [x] 4.3 写 `.github/workflows/release.yml`。推送 `v*` tag 时，从 `dist/` 打包 zip，创建 GitHub Release。版本号 `<upstream>-qoder.<n>`，notes 列出上游版本差和端口改动。
+  进展（2026-12-03）：已写好。打包调用 5.1 的 `npm run package`（产物按 `dist/pstack-<version>.zip` 约定）；notes 用上一 tag 的 pin 计算上游版本差与 compare 链接，端口改动取排除 `upstream/`、`dist/` 的提交。首个 tag 前随 5.1/5.4 验证。
+- [x] 4.4 写 `CONTRIBUTING.md` 和 issue 模板。说明三种修法：补映射行、重并整文件改写、重跑生成器。issue 分 `mapping wrong` 和 `upstream sync` 两类。
+  进展（2026-12-03）：`CONTRIBUTING.md` 与两个 issue form 已写好（含本地命令与提交前要求）；两个标签随首次推送创建。
 
 ## 阶段 5 分发
 

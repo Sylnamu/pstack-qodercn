@@ -1,0 +1,34 @@
+name: Mapping wrong
+description: Qoder 映射表对某个 Cursor 词的对应说法有误或缺失
+title: "mapping wrong: "
+labels: ["mapping wrong"]
+body:
+  - type: input
+    id: term
+    attributes:
+      label: Cursor 术语
+      description: 出问题的词或短语，例如 `Task`、`Custom Mode`、某个模型 slug
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: 出现位置
+      description: 哪个 skill 或文件用到它
+      placeholder: skills/<name>/SKILL.md
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 现象与期望
+      description: 当前映射表的写法、Qoder 下的实际行为、你认为正确的对应说法
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      placeholder: 0.15.50-qoder.1
+    validations:
+      required: true

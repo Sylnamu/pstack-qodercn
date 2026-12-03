@@ -1,0 +1,56 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Package plugin zip
+        run: npm run package
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          new_version=$(node -p "JSON.parse(require('fs').readFileSync('upstream.pin.json','utf8')).version")
+          new_sha=$(node -p "JSON.parse(require('fs').readFileSync('upstream.pin.json','utf8')).commit")
+          new_sha7=${new_sha:0:7}
+
+          prev=$(git describe --tags --abbrev=0 "$tag^" 2>/dev/null || true)
+          {
+            echo "pstack 的 Qoder 移植版 $tag。"
+            echo
+            echo "## 上游版本"
+            echo
+            if [ -n "$prev" ] && git cat-file -e "$prev:upstream.pin.json" 2>/dev/null; then
+              old_version=$(git show "$prev:upstream.pin.json" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+              old_sha=$(git show "$prev:upstream.pin.json" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).commit")
+              echo "- 上游 pstack：\`${old_version}\`（${old_sha:0:7}）→ \`${new_version}\`（${new_sha7}）"
+              echo "- 上游提交范围：https://github.com/cursor/plugins/compare/${old_sha}...${new_sha}"
+            else
+              echo "- 上游 pstack：\`${new_version}\`（${new_sha7}）"
+            fi
+            echo
+            echo "## 端口改动"
+            echo
+            if [ -n "$prev" ]; then
+              git log --format='- %s (%h)' "$prev..HEAD" -- . ':(exclude)upstream/**' ':(exclude)dist/**'
+            else
+              echo "- 首次发布"
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+
+          gh release create "$tag" dist/pstack-*.zip --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

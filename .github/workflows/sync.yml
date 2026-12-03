@@ -1,0 +1,77 @@
+name: sync-upstream
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run sync against upstream main
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          npm run sync -- --latest 2>&1 | tee "$RUNNER_TEMP/sync.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC_STATUS: ${{ steps.sync.outputs.status }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            if [ "$SYNC_STATUS" != "0" ]; then
+              echo "Sync failed without producing changes; see the log above."
+              exit 1
+            fi
+            echo "Upstream unchanged; nothing to do."
+            exit 0
+          fi
+
+          version=$(node -p "JSON.parse(require('fs').readFileSync('upstream.pin.json','utf8')).version")
+          sha=$(node -p "JSON.parse(require('fs').readFileSync('upstream.pin.json','utf8')).commit.slice(0,7)")
+          title="Sync upstream $version ($sha)"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B upstream-sync
+          git add -A
+          git commit -m "$title"
+          git push --force origin upstream-sync
+
+          {
+            echo "自动同步 [cursor/plugins](https://github.com/cursor/plugins) 快照。"
+            echo
+            echo "- 固定版本：pstack $version（$sha）"
+            echo "- 改动统计：$(git show --stat --format='' HEAD | tail -1)"
+            echo
+            echo "<details><summary>sync 日志</summary>"
+            echo
+            echo '```'
+            tail -100 "$RUNNER_TEMP/sync.log"
+            echo '```'
+            echo "</details>"
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          gh pr create --base main --head upstream-sync --title "$title" --body-file "$RUNNER_TEMP/pr-body.md" \
+            || gh pr edit upstream-sync --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+
+          if [ "$SYNC_STATUS" != "0" ]; then
+            echo "Sync produced changes but its checks failed; fix the override baselines or mapping rows in this PR."
+            exit 1
+          fi
