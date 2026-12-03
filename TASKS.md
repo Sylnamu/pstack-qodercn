@@ -1,0 +1,80 @@
+# pstack Qoder 任务清单
+
+依据 `PLAN.md`。执行顺序固定：阶段 0 到阶段 3 先通过一次真实构建，再进入 GitHub 自动化和发布。阶段 3.3 没通过之前，不要做阶段 4。
+
+## 阶段 0 立项与清单
+
+- [x] 0.1 创建公开仓库 `pstack-qodercn`，加入 MIT LICENSE，保留 Lauren Tan 2026 的版权行。README 写明这是非官方 Qoder 移植，与 Cursor 团队无关。
+  验收：仓库可公开访问，LICENSE 与上游逐字一致。
+- [x] 0.2 写 `docs/port-inventory.md`。把现有端口的差异逐条列出。实测 48 个文件、524 行增删（+275/−249），另有 4 项新增；原记录的"15 个文件 196 行"是漏数。每条标成以下四类之一，并写明去向：映射行、整文件改写、转换规则、丢弃。
+  - mechanical：路径、工具名、字段名的替换。
+  - semantic：指令或行为改写。
+  - packaging：`plugin.json`、README、目录结构。
+  - stale：上游已改，端口没跟。
+  验收：没有未分类项。
+- [x] 0.3 写 `upstream.pin.json`，记录 repo、commit `43fc4fd`、version `0.15.50`、tarball sha256。
+  验收：重新下载 tarball 得到同一 hash。
+
+## 阶段 1 上游快照与骨架
+
+- [x] 1.1 建目录：`upstream/`、`harness/`、`scripts/`、`dist/`、`templates/`、`.github/workflows/`。写 `package.json`，提供 sync、build、check、package 四个命令。写 `.gitattributes`，把 `dist/**` 标为 `linguist-generated`，把 `upstream/**` 标为 `linguist-vendored`。
+  验收：四个命令都能运行，未实现的命令以非零退出并说明下一步。
+- [x] 1.2 写 `scripts/sync-upstream.mjs` 的下载部分。按固定 commit 下载 codeload tarball，只解出 `pstack/` 到 `upstream/`，逐文件校验 sha256。在 `upstream/README.md` 写明不要手改。
+  验收：`upstream/` 与 tarball 解出的内容逐字节一致，多一个字节都算失败。
+- [x] 1.3 迁移端口资产。把 `docs/harness/qoder.md` 复制到 `harness/qoder.md`。语义改写移到 `harness/overrides/<skill>/SKILL.md`，每个文件记录对应上游文件的 sha256。agent 的改写按情况放 override 或转换规则。`plugin.json` 和 README 放 `templates/`。
+  验收：`upstream/` 里没有手改，所有差异都在 `harness/` 或 `templates/`。
+
+## 阶段 2 生成器
+
+- [x] 2.1 从上游 `scripts/generate-pstack-harness-trees.mjs` 复制出 `scripts/generate-qoder-tree.mjs`。源目录改为 `upstream/`，输出改为 `dist/pstack/`，映射表改为 `harness/qoder.md`。映射表在树里的位置是 `docs/harness/qoder.md`，注入行使用这个相对路径。
+- [x] 2.2 保留四个机制：TERMS 扫描、标题后注入 "先读映射表"、覆盖率检查、名称和链接检查。链接规则照抄：树里没有的文件指向 GitHub main，链接指向 `upstream/` 之外就失败。
+- [x] 2.3 实现打包转换。生成 `.qoder-plugin/plugin.json`，版本写成 `<upstream>-qoder.<n>`。复制 LICENSE。把 `docs/guide`、README、映射表放进树。删除 Qoder 不接受的 frontmatter 字段，例如 `icon`、`color`、`paths`，以首次构建的报错为准。删除 agent frontmatter 里的 Cursor 模型 slug，保留 Qoder 接受的字段。
+- [x] 2.4 实现整文件改写。渲染完成后按清单替换文件，先比对记录的上游 sha256。不一致就失败，输出 `re-merge <file>`。
+  验收：改动任一被改写文件的上游内容一个字节，构建失败。
+- [x] 2.5 实现 `--check`。内存渲染后与 `dist/` 逐字节比较。连续两次构建结果一致。
+  验收：手改 `dist/` 一个字节，`check` 失败。
+  进展（2026-12-03）：2.1–2.5 随 3.3 已实现，今日补做负向验证三条，均符合验收：`how` 加入未映射词 `Cursor Project` 构建报覆盖率失败；`make-bot-ui` 上游改动一字节报 `re-merge`；手改 `dist/pstack/README.md` 后 `check` 报不一致。恢复后构建与检查全部通过。
+
+## 阶段 3 第一次构建与 CI
+
+- [x] 3.1 写 `scripts/check.mjs`，汇总六项：upstream hash、覆盖率、名称、链接、改写基线、`dist` 不一致。失败信息写清文件名和下一步动作。
+- [x] 3.2 写 `.github/workflows/check.yml`。PR 和 push 触发，paths 覆盖 `upstream/**`、`harness/**`、`scripts/**`、`dist/**`。Node 22。运行 `build --check` 和 `check`。
+  验收：加入一个没有映射的 Cursor 词，CI 失败。
+  进展（2026-12-03）：工作流已写好，paths 另含 `templates/`、`upstream.pin.json`、`package.json`；覆盖率闸门已在本地用同一命令模拟失败。GitHub 上首个真实运行待首次推送后确认（与 3.4 一起）。
+- [ ] 3.3 在 0.15.50 上做第一次真实构建。重新处理 poteto-help 和打包模板。覆盖率检查会报出缺行，把缺的行补进 `harness/qoder.md`。
+  验收：构建通过，`dist/` 能在本地 Qoder 安装，`poteto-help`、`automate-me`、`how` 三个 skill 能触发。
+  进展（2026-12-02）：构建与 `npm run check` 通过，连续两次构建树哈希一致；poteto-help 与 06 指南已按 0.15.50 重并，覆盖率缺口已补（`pstack-models.mdc` 字面量、Cursor 应用数据行）。本地已安装 `0.15.50-qoder.1`（Qoder CN 用户级本地插件），`plugins validate` 通过（59 skills + 2 agents）；`/poteto-help`、`/automate-me`、`/how` 经 Qoder CLI 斜杠触发成功。automate-me 与 how 带标准注入行（第 9 行，指向插件内 `docs/harness/qoder.md`，文件与 dist 一致），poteto-help 的适配器引用在重写文案第 46 行、无单独注入行。`typescript-best-practices` 去掉 `paths:` 后触发正常；CLI 1.1.101 的校验器对保留 `paths:` 也放行，剥离仍是保险做法。注意：CLI 打印模式需先 unset 从代理 shell 继承的 `QODER_AGENT_SDK_ENTRYPOINT`，否则报 `sdk_worker_removed`。
+- [ ] 3.4 确认 `.gitattributes` 生效，GitHub 上 `dist/` 的 diff 默认折叠。
+
+## 阶段 4 GitHub 自动化
+
+- [ ] 4.1 完成 `sync-upstream.mjs --latest`。比较固定版本与上游 main。有新提交就更新 `upstream/` 和 `upstream.pin.json`，重新生成，运行检查。无变化时退出 0。
+- [ ] 4.2 写 `.github/workflows/sync.yml`。每周一和手动触发。运行 sync 后创建 `upstream-sync` 分支的 PR，正文附上游 commit 范围和检查结果。使用 `GITHUB_TOKEN` 前，在仓库设置里打开 `Allow GitHub Actions to create and approve pull requests`，或者改用细粒度 PAT。
+- [ ] 4.3 写 `.github/workflows/release.yml`。推送 `v*` tag 时，从 `dist/` 打包 zip，创建 GitHub Release。版本号 `<upstream>-qoder.<n>`，notes 列出上游版本差和端口改动。
+- [ ] 4.4 写 `CONTRIBUTING.md` 和 issue 模板。说明三种修法：补映射行、重并整文件改写、重跑生成器。issue 分 `mapping wrong` 和 `upstream sync` 两类。
+
+## 阶段 5 分发
+
+- [ ] 5.1 写 `scripts/package.mjs`。生成可复现的 zip，根目录直接含 `.qoder-plugin/plugin.json`，排除 `upstream/`、`harness/`、`scripts/`、`templates/`、`docs/port-inventory.md`。
+  验收：解压后能直接在 Qoder 导入。
+- [ ] 5.2 写 README。包含项目说明、非官方声明、安装步骤、调用方式、更新方法、映射表位置、许可证和署名、常见问题。
+- [ ] 5.3 在干净环境安装 release zip。换一个 Qoder 配置目录或另一台机器，运行 `poteto-help`、`automate-me`、`how`。确认触发、路径和注入行。再装一个新版本，确认插件仍处于启用状态。
+  验收：三个 skill 都能触发，注入行指向正确路径，升级后插件仍启用。
+- [ ] 5.4 发布 `0.15.50-qoder.1`，创建 tag，README 贴 Release 链接。
+
+## 阶段 6 运营
+
+- [ ] 6.1 每次同步 PR 使用固定正文：上游 commit 范围、人工项清单、验证结果。
+- [ ] 6.2 每月检查一次：固定版本落后多少、TERMS 是否漏掉新词、是否需要发新 release。
+
+## 完成标准
+
+- 全新克隆后运行 `npm run build`，产物与 `dist/` 逐字节一致。
+- `npm run check` 通过。
+- 五类错误能让 CI 失败：新 Cursor 词没映射、skill 名与目录不符、链接断、改写基线过期、`dist/` 与生成结果不一致。
+- 干净环境安装 release zip，三个 skill 能触发。
+- 一次同步的人工项只包含新增词和基线变更的改写。
+
+## 先做这三步
+
+0.1 创建仓库，0.2 写清单，0.3 写固定文件。这三步完成后，后面的任务才有输入。

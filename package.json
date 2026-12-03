@@ -1,0 +1,17 @@
+{
+  "name": "pstack-qodercn",
+  "version": "0.15.50-qoder.1",
+  "private": true,
+  "description": "Unofficial Qoder port of pstack (cursor/plugins)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-upstream.mjs",
+    "build": "node scripts/generate-qoder-tree.mjs",
+    "check": "node scripts/check.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

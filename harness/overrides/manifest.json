@@ -1,0 +1,62 @@
+{
+  "note": "baseSha256 为对应上游快照文件的 sha256；为 null 表示新增文件，无上游对应。基线不符时构建会报 re-merge，需要人工重并后更新此清单。",
+  "files": [
+    {
+      "path": "agents/poteto-agent.md",
+      "baseSha256": "369065b46c217a5898cb1a400652c3399449252f4d5dbf8937eb8d4922d3cf6b"
+    },
+    {
+      "path": "automations/benny/README.md",
+      "baseSha256": "ca3c42cbb7f0bf7068f7407eb355815e6c234d5c2786942f3cbe751a3690024b"
+    },
+    {
+      "path": "automations/benny/QODER.md",
+      "baseSha256": null,
+      "note": "Qoder 新增文件，随树分发"
+    },
+    {
+      "path": "docs/guide/01-setup.md",
+      "baseSha256": "86f1343beb84df874b9f31b9ad53dc85852a68b004cd974fb37ee130f252de0c"
+    },
+    {
+      "path": "docs/guide/02-poteto-mode.md",
+      "baseSha256": "264e3127a8fdfa6e3e2ac64645ae81e4f5fb8a3e6f00d5f98f7ffc528c8da8ff"
+    },
+    {
+      "path": "docs/guide/05-build-and-clean.md",
+      "baseSha256": "4a0538dc0e52632a8871be9957e8177adaca6f5fa254f0bbb31d30b921d0cd1c"
+    },
+    {
+      "path": "docs/guide/06-verify-and-ship.md",
+      "baseSha256": "994366cec9bd2ad73e32ab3bcea516d0f063f848602efb32c51ebf801e526a8b"
+    },
+    {
+      "path": "docs/guide/07-overnight.md",
+      "baseSha256": "5bd1a4336b09947832d3b58afb22bcdfbe698ff76c1bdaab23af545f04cf8e60"
+    },
+    {
+      "path": "docs/guide/09-make-it-yours.md",
+      "baseSha256": "4df83ef7dc44364921a9663c7d426a1b4d0acab6a0490ef1769257b51b74e65a"
+    },
+    {
+      "path": "docs/guide/10-recipes-and-pitfalls.md",
+      "baseSha256": "287815da2cbebe9b867d4da7d0a3632f069a32b6481815be9d6cad43b12b5fbf"
+    },
+    {
+      "path": "skills/make-bot-ui/SKILL.md",
+      "baseSha256": "ad19d0bc6764287ec08c2521701974e7dac941f72e4d0fe81a24f4614494586f"
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "baseSha256": "44de18df5fd7ff21673e9ea83cd00f20059c0c0248a0cfbdcbd8f469a50e145b"
+    },
+    {
+      "path": "skills/poteto-mode/SKILL.md",
+      "baseSha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81"
+    },
+    {
+      "path": "skills/setup-pstack/SKILL.md",
+      "baseSha256": "9347e6a17d41c92fd9d57e689c63d81defbd63df18dbcd5e9858ab03de5994ea"
+    }
+  ]
+}
