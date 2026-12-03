@@ -60,6 +60,25 @@ jobs:
             echo "- 固定版本：pstack $version（$sha）"
             echo "- 改动统计：$(git show --stat --format='' HEAD | tail -1)"
             echo
+            echo "## 检查结果"
+            echo
+            if [ "$SYNC_STATUS" = "0" ]; then
+              echo "构建与检查通过。"
+            else
+              echo "构建或检查未通过，见下方日志与本次 Actions 运行。"
+            fi
+            echo
+            echo "## 人工项"
+            echo
+            fails=$(grep -E '^FAIL ' "$RUNNER_TEMP/sync.log" | head -20 || true)
+            if [ -n "$fails" ]; then
+              echo '```'
+              echo "$fails"
+              echo '```'
+            else
+              echo "无。"
+            fi
+            echo
             echo "<details><summary>sync 日志</summary>"
             echo
             echo '```'
