@@ -1,7 +1,7 @@
 {
   "name": "pstack",
   "displayName": "pstack",
-  "version": "0.15.50-qoder.1",
+  "version": "0.15.51-qoder.1",
   "description": "If you want to go fast, go deep first. Rigorous agent workflows for Qoder, ported from Lauren Tan's pstack: 59 skills, 22 playbooks, and two subagents for careful, verifiable engineering.",
   "author": {
     "name": "Lauren Tan"
