@@ -12,7 +12,7 @@ pstack 是 Lauren Tan 的 agent 工作流集合：59 个 skill、2 个 agent、2
 
 ## 安装
 
-1. 下载 [v0.15.50-qoder.1](https://github.com/Sylnamu/pstack-qodercn/releases/tag/v0.15.50-qoder.1) 的 `pstack-0.15.50-qoder.1.zip`；新版本见 [Releases](https://github.com/Sylnamu/pstack-qodercn/releases)。
+1. 下载 [v0.15.51-qoder.1](https://github.com/Sylnamu/pstack-qodercn/releases/tag/v0.15.51-qoder.1) 的 `pstack-0.15.51-qoder.1.zip`；更早版本见 [Releases](https://github.com/Sylnamu/pstack-qodercn/releases)。
 2. 打开 Qoder 的插件视图，导入本地插件（zip 根目录须直接含 `.qoder-plugin/plugin.json`）。
 3. 重新加载插件。安装本身不改变任何行为，只有调用 skill 时才生效。
 
