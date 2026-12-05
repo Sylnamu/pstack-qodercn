@@ -65,9 +65,10 @@
   进展（2026-12-03）：已实现（内置确定性 ZIP 写入器，固定排序/时间戳/权限位，无外部依赖）。产物 `dist/pstack-0.15.50-qoder.1.zip`：641 个文件，两次打包 sha256 一致（58369a7c…），`unzip -t` 通过，根目录含 `.qoder-plugin/plugin.json`，解压内容与 `dist/pstack` 逐文件一致。Qoder 实际导入验证随 5.3。
 - [x] 5.2 写 README。包含项目说明、非官方声明、安装步骤、调用方式、更新方法、映射表位置、许可证和署名、常见问题。
   进展（2026-12-03）：仓库根 README 已重写，覆盖全部要求段落；安装步骤已贴首个 Release 直链并在其后给出 Releases 页入口。
-- [ ] 5.3 在干净环境安装 release zip。换一个 Qoder 配置目录或另一台机器，运行 `poteto-help`、`automate-me`、`how`。确认触发、路径和注入行。再装一个新版本，确认插件仍处于启用状态。
+- [x] 5.3 在干净环境安装 release zip。换一个 Qoder 配置目录或另一台机器，运行 `poteto-help`、`automate-me`、`how`。确认触发、路径和注入行。再装一个新版本，确认插件仍处于启用状态。
   验收：三个 skill 都能触发，注入行指向正确路径，升级后插件仍启用。
   进展（2026-12-03）：用 `qoderclicn --config-dir` 建干净配置目录导入 zip 解压目录：`plugins validate` 通过（59 skills + 2 agents），`plugins list` 为 enabled；`how`/`automate-me` 注入行在第 9 行、`poteto-help` 适配器引用在第 46 行、`docs/harness/qoder.md` 路径正确；改版本为 `0.15.50-qoder.2` 重装后仍 enabled。发布后又从 Release 实际下载附件重做一遍（sha256 与本地构建一致）：validate 59+2、安装、enabled。触发测试受干净配置目录未登录限制（登录态在配置根内），三个 skill 的触发沿用 3.3 真实配置验证；剩余：在已登录的干净环境或另一台机器补跑。
+  进展（2026-12-05）：已完成。干净配置目录只拷登录态文件（`.auth/user`、`.auth/machine_id`、`.keychain-salt`），插件环境保持空白。验证链：安装 Release 附件 v0.15.50-qoder.1（validate 59+2、enabled）→ 三个技能斜杠触发均激活：`pstack:poteto-help`（回答移植版声明并引用适配层）、`pstack:automate-me`（复述 H1）、`pstack:how`（复述注入行原文「In Qoder, read [the Qoder adapter](../../docs/harness/qoder.md)…」，路径解析正确）→ 升级 v0.15.51-qoder.1 后仍 enabled，新增 `pstack:no-prose` 激活成功。CLI 两个注意点：Git Bash 下运行需 `MSYS_NO_PATHCONV=1`（否则 `/skill` 参数被 MSYS 转成 `C:/Program Files/Git/skill` 路径，斜杠命令静默失效）；本机个人 `~/.agents/skills/how` 会遮蔽插件同名命令，需用 `/pstack:how` 命名空间形式。另照旧需 unset `QODER_AGENT_SDK_ENTRYPOINT`。
 - [x] 5.4 发布 `0.15.50-qoder.1`，创建 tag，README 贴 Release 链接。
   进展（2026-12-03）：已发布 https://github.com/Sylnamu/pstack-qodercn/releases/tag/v0.15.50-qoder.1 ；release 工作流 run 47052280913 成功，附件 `pstack-0.15.50-qoder.1.zip` 与本地确定性构建 sha256 一致（58369a7c…），解压内容与 `dist/pstack` 逐文件一致；README 安装步骤已贴直链。
 
