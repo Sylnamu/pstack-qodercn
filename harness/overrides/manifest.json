@@ -36,7 +36,7 @@
     },
     {
       "path": "docs/guide/09-make-it-yours.md",
-      "baseSha256": "4df83ef7dc44364921a9663c7d426a1b4d0acab6a0490ef1769257b51b74e65a"
+      "baseSha256": "13b1a5d079d5d493f9e9ab97bf3461b7eacd882bdc848bcb75bfd3ae810ddd51"
     },
     {
       "path": "docs/guide/10-recipes-and-pitfalls.md",
@@ -48,7 +48,7 @@
     },
     {
       "path": "skills/poteto-help/SKILL.md",
-      "baseSha256": "44de18df5fd7ff21673e9ea83cd00f20059c0c0248a0cfbdcbd8f469a50e145b"
+      "baseSha256": "6fe8944414549949da1f4ae23935c7b238a24c54a35b77314ce30d1a40614412"
     },
     {
       "path": "skills/poteto-mode/SKILL.md",
