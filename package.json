@@ -1,6 +1,6 @@
 {
   "name": "pstack-qodercn",
-  "version": "0.15.50-qoder.1",
+  "version": "0.15.51-qoder.1",
   "private": true,
   "description": "Unofficial Qoder port of pstack (cursor/plugins)",
   "license": "MIT",
