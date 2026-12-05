@@ -51,7 +51,7 @@
 
 - [x] 4.1 完成 `sync-upstream.mjs --latest`。比较固定版本与上游 main。有新提交就更新 `upstream/` 和 `upstream.pin.json`，重新生成，运行检查。无变化时退出 0。
   进展（2026-12-03）：已实现并实测：`43fc4fd` → `ee0b0d8`（16 个提交，均为第三方插件，pstack 本体与版本 0.15.50 未变），pin 与 README 更新，构建与检查通过；再次运行识别无新提交并退出 0。上游版本变化时自动把 `package.json` 重置为 `<version>-qoder.1`。
-- [ ] 4.2 写 `.github/workflows/sync.yml`。每周一和手动触发。运行 sync 后创建 `upstream-sync` 分支的 PR，正文附上游 commit 范围和检查结果。使用 `GITHUB_TOKEN` 前，在仓库设置里打开 `Allow GitHub Actions to create and approve pull requests`，或者改用细粒度 PAT。
+- [x] 4.2 写 `.github/workflows/sync.yml`。每周一和手动触发。运行 sync 后创建 `upstream-sync` 分支的 PR，正文附上游 commit 范围和检查结果。使用 `GITHUB_TOKEN` 前，在仓库设置里打开 `Allow GitHub Actions to create and approve pull requests`，或者改用细粒度 PAT。
   进展（2026-12-03）：工作流已写好（周一 03:00 UTC + 手动触发；sync 失败但产出改动时仍创建/更新 PR 并让 job 失败，便于在 PR 里修 baseline/映射）。仓库设置 `can_approve_pull_request_reviews` 已开启；手动触发 run 47051155585 成功，无变化路径验证通过（"Upstream unchanged; nothing to do."）。建 PR 路径已由首个真实同步验证（2026-12-05）：run 47530547497 检出上游 a19705b，PR #1 正文自动列出 2 个 re-merge 人工项；在 PR 分支重并改写并更新基线后 check 全绿（run 47530731013/47530735086），squash 合并为 `1fd88e2`。
 - [x] 4.3 写 `.github/workflows/release.yml`。推送 `v*` tag 时，从 `dist/` 打包 zip，创建 GitHub Release。版本号 `<upstream>-qoder.<n>`，notes 列出上游版本差和端口改动。
   进展（2026-12-03）：已写好。打包调用 5.1 的 `npm run package`（产物按 `dist/pstack-<version>.zip` 约定）；notes 用上一 tag 的 pin 计算上游版本差与 compare 链接，端口改动取排除 `upstream/`、`dist/` 的提交。首个 tag 前随 5.1/5.4 验证。
