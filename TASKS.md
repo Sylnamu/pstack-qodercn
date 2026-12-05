@@ -41,7 +41,7 @@
 - [x] 3.2 写 `.github/workflows/check.yml`。PR 和 push 触发，paths 覆盖 `upstream/**`、`harness/**`、`scripts/**`、`dist/**`。Node 22。运行 `build --check` 和 `check`。
   验收：加入一个没有映射的 Cursor 词，CI 失败。
   进展（2026-12-03）：工作流已写好，paths 另含 `templates/`、`upstream.pin.json`、`package.json`。首次真实运行成功（run 47049679325）；临时分支加入未映射词 `Cursor Project` 后 CI 如期失败（run 47049793455，报 `Qoder adapter has no row containing Cursor Project, used by how`），临时分支已删除。
-- [ ] 3.3 在 0.15.50 上做第一次真实构建。重新处理 poteto-help 和打包模板。覆盖率检查会报出缺行，把缺的行补进 `harness/qoder.md`。
+- [x] 3.3 在 0.15.50 上做第一次真实构建。重新处理 poteto-help 和打包模板。覆盖率检查会报出缺行，把缺的行补进 `harness/qoder.md`。
   验收：构建通过，`dist/` 能在本地 Qoder 安装，`poteto-help`、`automate-me`、`how` 三个 skill 能触发。
   进展（2026-12-02）：构建与 `npm run check` 通过，连续两次构建树哈希一致；poteto-help 与 06 指南已按 0.15.50 重并，覆盖率缺口已补（`pstack-models.mdc` 字面量、Cursor 应用数据行）。本地已安装 `0.15.50-qoder.1`（Qoder CN 用户级本地插件），`plugins validate` 通过（59 skills + 2 agents）；`/poteto-help`、`/automate-me`、`/how` 经 Qoder CLI 斜杠触发成功。automate-me 与 how 带标准注入行（第 9 行，指向插件内 `docs/harness/qoder.md`，文件与 dist 一致），poteto-help 的适配器引用在重写文案第 46 行、无单独注入行。`typescript-best-practices` 去掉 `paths:` 后触发正常；CLI 1.1.101 的校验器对保留 `paths:` 也放行，剥离仍是保险做法。注意：CLI 打印模式需先 unset 从代理 shell 继承的 `QODER_AGENT_SDK_ENTRYPOINT`，否则报 `sdk_worker_removed`。
 - [x] 3.4 确认 `.gitattributes` 生效，GitHub 上 `dist/` 的 diff 默认折叠。
