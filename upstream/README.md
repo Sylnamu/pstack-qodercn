@@ -2,7 +2,7 @@
 
 本目录由 `npm run sync` 从上游 tarball 生成：
 
-- 来源：`cursor/plugins` commit `a19705b938adff9da71d626b13e8c7901370f8ef`（版本 0.15.51）
+- 来源：`cursor/plugins` commit `dc596cc050ee187d0a3d67360e764e4c8238f543`（版本 0.15.51）
 - 校验：tarball 整体 sha256 与每个文件 sha256 均已比对通过
 - `pstack/` 与 tarball 解出的内容逐字节一致，下一次同步会整体重建此目录
 - `file-sha256.json` 记录每个文件的 sha256，`npm run check` 用它发现树被手改
